@@ -1,0 +1,51 @@
+import java.util.*;
+
+public class RailwayStation {
+    static Scanner sc = new Scanner(System.in);
+
+    static String[] train = {"Expr101","Mail202","Local303"};
+    static String[] route = {"Chennai-Delhi","Mumbai-Kolkata","Chennai-Madurai"};
+    static String[] time  = {"08:00","10:30","06:00"};
+    static int[]    avail = {100, 80, 60};
+    static double[] fare  = {1500, 1200, 300};
+    static int tc = 3;
+
+    static String[] pax  = new String[20];
+    static int[]    ptrn = new int[20], pseat = new int[20];
+    static double[] pamt = new double[20];
+    static int pc = 0;
+
+    public static void main(String[] args) {
+        while (true) {
+            System.out.println("\n1.Trains 2.Book 3.Tickets 4.Cancel 5.PNR 0.Exit");
+            int ch = sc.nextInt(); sc.nextLine();
+            switch (ch) {
+                case 1 -> { System.out.println("ID  Train    Route              Time   Avail  Fare");
+                             for(int i=0;i<tc;i++)
+                                System.out.printf("%-3d %-8s %-18s %-7s %-6d %.0f%n",
+                                    i,train[i],route[i],time[i],avail[i],fare[i]); }
+                case 2 -> { System.out.print("Train ID: "); int t=sc.nextInt(); sc.nextLine();
+                             if(t>=tc){System.out.println("Invalid.");break;}
+                             if(avail[t]==0){System.out.println("No seats.");break;}
+                             System.out.print("Name: ");  pax[pc]=sc.nextLine();
+                             System.out.print("Seats: "); int s=sc.nextInt(); sc.nextLine();
+                             if(s>avail[t]){System.out.println("Only "+avail[t]+" left.");break;}
+                             ptrn[pc]=t; pseat[pc]=s; pamt[pc]=s*fare[t]; avail[t]-=s;
+                             System.out.printf("Booked! PNR:%d Total:%.0f%n",pc++,pamt[pc-1]); }
+                case 3 -> { for(int i=0;i<pc;i++) if(pamt[i]>=0)
+                                System.out.printf("PNR:%-3d %-12s %-8s %-18s Seats:%d Amt:%.0f%n",
+                                    i,pax[i],train[ptrn[i]],route[ptrn[i]],pseat[i],pamt[i]); }
+                case 4 -> { System.out.print("PNR: "); int id=sc.nextInt(); sc.nextLine();
+                             if(id>=pc||pamt[id]<0){System.out.println("Invalid.");break;}
+                             avail[ptrn[id]]+=pseat[id];
+                             System.out.printf("Cancelled. Refund:%.0f%n",pamt[id]); pamt[id]=-1; }
+                case 5 -> { System.out.print("PNR: "); int id=sc.nextInt(); sc.nextLine();
+                             if(id>=pc){System.out.println("Invalid.");break;}
+                             System.out.printf("PNR:%d %s | %s | %s | Seats:%d | %.0f | %s%n",
+                                id,pax[id],train[ptrn[id]],route[ptrn[id]],
+                                pseat[id],pamt[id],pamt[id]<0?"Cancelled":"Confirmed"); }
+                case 0 -> { System.out.println("Bye!"); return; }
+            }
+        }
+    }
+}
